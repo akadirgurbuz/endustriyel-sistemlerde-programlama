@@ -20,11 +20,11 @@ function seg(host, options, initial, cb) {
 }
 function kpis(host) { const w = el('div', { class: 'out' }); host.appendChild(w); return (arr) => { w.innerHTML = arr.map(([a, b]) => `<div class="kpi"><small>${a}</small><b>${b}</b></div>`).join(''); }; }
 function canvas(host, w, h) { const c = el('canvas'); const dpr = window.devicePixelRatio || 1; c.width = w * dpr; c.height = h * dpr; c.style.aspectRatio = w + '/' + h; const g = c.getContext('2d'); g.scale(dpr, dpr); c.W = w; c.H = h; host.appendChild(c); return [c, g]; }
-function axes(g, W, H, m, xl, yl, xmax, ymax, xt = 5, yt = 5) {
+function axes(g, W, H, m, xl, yl, xmax, ymax, xt = 5, yt = 5, xmin = 0, ymin = 0) {
   g.strokeStyle = '#cfd6e4'; g.fillStyle = '#5b6579'; g.font = '11px sans-serif'; g.lineWidth = 1;
   g.beginPath(); g.moveTo(m.l, m.t); g.lineTo(m.l, H - m.b); g.lineTo(W - m.r, H - m.b); g.stroke();
-  for (let i = 0; i <= xt; i++) { const x = m.l + (W - m.l - m.r) * i / xt; g.fillText((xmax * i / xt).toFixed(xmax < 10 ? 1 : 0), x - 8, H - m.b + 14); }
-  for (let i = 0; i <= yt; i++) { const y = H - m.b - (H - m.t - m.b) * i / yt; g.fillText((ymax * i / yt).toFixed(ymax < 10 ? 2 : 0), 4, y + 4); g.strokeStyle = '#eef1f7'; g.beginPath(); g.moveTo(m.l, y); g.lineTo(W - m.r, y); g.stroke(); }
+  for (let i = 0; i <= xt; i++) { const x = m.l + (W - m.l - m.r) * i / xt; const v = xmin + (xmax - xmin) * i / xt; g.fillText(Math.abs(v - Math.round(v)) < 1e-9 ? String(Math.round(v)) : v.toFixed(xmax - xmin < 10 ? 1 : 0), x - 8, H - m.b + 14); }
+  for (let i = 0; i <= yt; i++) { const y = H - m.b - (H - m.t - m.b) * i / yt; const yv = ymin + (ymax - ymin) * i / yt, M = Math.abs(ymax); g.textAlign = 'right'; g.fillText(yv === 0 ? '0' : M >= 1e6 ? (yv / 1e6).toFixed(1).replace(/\.0$/, '') + 'M' : M >= 1e4 ? (yv / 1e3).toFixed(M >= 1e5 ? 0 : 1).replace(/\.0$/, '') + 'k' : yv.toFixed(ymax - ymin < 10 ? 2 : 0), m.l - 6, y + 4); g.textAlign = 'left'; g.strokeStyle = '#eef1f7'; g.beginPath(); g.moveTo(m.l, y); g.lineTo(W - m.r, y); g.stroke(); }
   g.fillStyle = '#1f3864'; g.font = '12px sans-serif'; g.fillText(xl, W / 2 - 20, H - 4); g.save(); g.translate(12, H / 2 + 20); g.rotate(-Math.PI / 2); g.fillText(yl, 0, 0); g.restore();
 }
 const COL = ['#1f3864', '#0e8f8a', '#e08a00', '#c0392b', '#6c5ce7', '#2e8b57'];
@@ -62,7 +62,7 @@ function demoForecast(host) {
   const fc = () => { const f = new Array(n).fill(null); if (method === 'ma') { for (let i = win; i < n; i++) { let s = 0; for (let j = 1; j <= win; j++) s += y[i - j]; f[i] = s / win; } } else if (method === 'ses') { let l = y[0]; for (let i = 1; i < n; i++) { f[i] = l; l = alpha * y[i] + (1 - alpha) * l; } } else if (method === 'naive') { for (let i = 1; i < n; i++) f[i] = y[i - 1]; } else { const k = 12; for (let i = 1; i < n; i++) { const m = Math.min(i, k); let sx = 0, sy = 0, sxx = 0, sxy = 0; for (let j = i - m; j < i; j++) { sx += j; sy += y[j]; sxx += j * j; sxy += j * y[j]; } const d = m * sxx - sx * sx; f[i] = d ? (sy - (m * sxy - sx * sy) / d * sx) / m + (m * sxy - sx * sy) / d * i : y[i - 1]; } } return f; };
   const rd = () => {
     const f = fc(); g.clearRect(0, 0, c.W, c.H); const lo = 60, hi = 200; const X = i => 50 + i * (c.W - 70) / (n - 1), Y = v => 320 - (v - lo) / (hi - lo) * 300;
-    axes(g, c.W, c.H, { l: 50, r: 20, t: 20, b: 40 }, T('Dönem', 'Period'), T('Talep', 'Demand'), n, hi - lo + lo, 6, 5);
+    axes(g, c.W, c.H, { l: 50, r: 20, t: 20, b: 40 }, T('Dönem', 'Period'), T('Talep', 'Demand'), n, hi, 7, 7, 1, lo);
     g.strokeStyle = '#1f3864'; g.lineWidth = 2; g.beginPath(); y.forEach((v, i) => i ? g.lineTo(X(i), Y(v)) : g.moveTo(X(i), Y(v))); g.stroke();
     g.strokeStyle = '#e08a00'; g.beginPath(); let st = false; f.forEach((v, i) => { if (v == null) return; if (!st) { g.moveTo(X(i), Y(v)); st = true; } else g.lineTo(X(i), Y(v)); }); g.stroke();
     let ae = 0, se = 0, k = 0; f.forEach((v, i) => { if (v != null && i >= 12) { ae += Math.abs(y[i] - v); se += (y[i] - v) ** 2; k++; } });
@@ -129,8 +129,8 @@ function demoMC(host) {
   const rd = () => {
     const r = mulberry(seed), res = []; for (let i = 0; i < N; i++) { const a = tri(r, ...tasks.A), b = tri(r, ...tasks.B), cc = tri(r, ...tasks.C), d = tri(r, ...tasks.D); res.push(a + Math.max(b, cc) + d); }
     res.sort((x, y) => x - y); const q = p => res[Math.min(N - 1, Math.floor(p * N))]; const plan = tasks.A[1] + Math.max(tasks.B[1], tasks.C[1]) + tasks.D[1]; const mean = res.reduce((s, v) => s + v, 0) / N;
-    const lo = 10, hi = 36, bins = 26, h = new Array(bins).fill(0); res.forEach(v => { const k = Math.min(bins - 1, Math.max(0, Math.floor((v - lo) / (hi - lo) * bins))); h[k]++; });
-    g.clearRect(0, 0, c.W, c.H); const mx = Math.max(...h), bw = (c.W - 70) / bins; axes(g, c.W, c.H, { l: 50, r: 20, t: 20, b: 40 }, T('Proje süresi (gün)', 'Project duration (days)'), T('Sıklık', 'Count'), hi - lo + lo, mx, 6, 4);
+    const lo = 10, hi = 34, bins = 24, h = new Array(bins).fill(0); res.forEach(v => { const k = Math.min(bins - 1, Math.max(0, Math.floor((v - lo) / (hi - lo) * bins))); h[k]++; });
+    g.clearRect(0, 0, c.W, c.H); const mx = Math.max(...h), bw = (c.W - 70) / bins; axes(g, c.W, c.H, { l: 50, r: 20, t: 20, b: 40 }, T('Proje süresi (gün)', 'Project duration (days)'), T('Sıklık', 'Count'), hi, mx, 6, 4, lo);
     h.forEach((v, i) => { g.fillStyle = (lo + (i + .5) * (hi - lo) / bins) <= q(.8) ? '#0e8f8a' : '#c8d3e6'; g.fillRect(50 + i * bw, 260 - v / mx * 230, bw - 1, v / mx * 230); });
     const px = v => 50 + (v - lo) / (hi - lo) * (c.W - 70); g.strokeStyle = '#c0392b'; g.lineWidth = 2; g.beginPath(); g.moveTo(px(plan), 20); g.lineTo(px(plan), 260); g.stroke(); g.fillStyle = '#c0392b'; g.fillText(T('Tek noktalı plan: ', 'Single-point plan: ') + plan, px(plan) + 4, 30);
     show([[T('Ortalama', 'Mean'), mean.toFixed(1)], ['P50', q(.5).toFixed(1)], ['P80', q(.8).toFixed(1)], ['P90', q(.9).toFixed(1)], [T('Plan süresini aşma olasılığı', 'P(over plan)'), (res.filter(v => v > plan).length / N * 100).toFixed(0) + '%']]);
@@ -156,16 +156,16 @@ function demoQueue(host) {
   const sim = (days) => { const r = mulberry(seed), H = 24 * 60, W0 = 16 * 60; const mean = []; let all = 0, cnt = 0; for (let d = 0; d < days; d++) { const free = new Array(cs).fill(0); let t = 0, sw = 0, k = 0; while (true) { t += -Math.log(1 - r()) / (lam / 60); if (t > H) break; let b = 0; for (let i = 1; i < cs; i++) if (free[i] < free[b]) b = i; const st = Math.max(t, free[b]); const sv = -Math.log(1 - r()) / (mu / 60); if (t > W0) { sw += st - t; k++; } free[b] = st + sv; } mean.push(k ? sw / k : 0); all += sw; cnt += k; } return { mean, avg: all / cnt }; };
   const rd = () => {
     const th = erlangC(lam, mu, cs); const days = 400; const s = sim(days);
-    g.clearRect(0, 0, c.W, c.H); const mx = 12, bins = 30, h = new Array(bins).fill(0); s.mean.forEach(v => h[Math.min(bins - 1, Math.floor(v / mx * bins))]++); const hm = Math.max(...h), bw = (c.W - 70) / bins;
-    axes(g, c.W, c.H, { l: 50, r: 20, t: 20, b: 40 }, T('Günlük ortalama bekleme (dk)', 'Daily mean wait (min)'), T('Gün sayısı', 'Days'), mx, hm, 6, 4);
+    g.clearRect(0, 0, c.W, c.H); const sm = s.mean.slice().sort((p, q) => p - q), p97 = sm[Math.floor(.97 * (sm.length - 1))], raw = Math.max(12, Math.max(p97, th ? th.Wq * 78 : 0) * 1.05), step = [2, 5, 10, 20, 50, 100, 200, 500, 1000].find(q => raw / q <= 8) || 1000, mx = Math.ceil(raw / step) * step, bins = 30, h = new Array(bins).fill(0); s.mean.forEach(v => h[Math.min(bins - 1, Math.floor(v / mx * bins))]++); const hm = Math.max(...h), bw = (c.W - 70) / bins;
+    axes(g, c.W, c.H, { l: 50, r: 20, t: 20, b: 40 }, T('Günlük ortalama bekleme (dk)', 'Daily mean wait (min)'), T('Gün sayısı', 'Days'), mx, hm, mx / step, 4);
     h.forEach((v, i) => { g.fillStyle = '#c8d3e6'; g.fillRect(50 + i * bw, 260 - v / hm * 230, bw - 1, v / hm * 230); });
-    if (th) { const x = 50 + th.Wq * 60 / mx * (c.W - 70); g.strokeStyle = '#c0392b'; g.lineWidth = 2; g.beginPath(); g.moveTo(x, 20); g.lineTo(x, 260); g.stroke(); g.fillStyle = '#c0392b'; g.fillText(T('Formül (Erlang C)', 'Formula (Erlang C)'), x + 4, 30); }
+    if (th) { const x = 50 + th.Wq * 60 / mx * (c.W - 70); g.strokeStyle = '#c0392b'; g.lineWidth = 2; g.beginPath(); g.moveTo(x, 20); g.lineTo(x, 260); g.stroke(); g.fillStyle = '#c0392b'; g.fillText(T('Formül (Erlang C)', 'Formula (Erlang C)'), x > c.W - 150 ? x - 112 : x + 4, 30); }
     show(th ? [[T('Kasa kullanımı ρ', 'Utilisation ρ'), (th.rho * 100).toFixed(0) + '%'], [T('Formül: ort. bekleme (dk)', 'Formula: mean wait (min)'), (th.Wq * 60).toFixed(2)], [T('Benzetim: ort. bekleme (dk)', 'Simulation: mean wait (min)'), s.avg.toFixed(2)], [T('Beklemek zorunda kalma', 'P(wait)'), (th.pw * 100).toFixed(0) + '%'], [T('Sistemdeki ort. kişi L', 'Mean in system L'), th.L.toFixed(2)], [T('Kuyrukta ort. kişi Lq', 'Mean in queue Lq'), th.Lq.toFixed(2)]] : [[T('Durum', 'Status'), T('Kararsız: ρ ≥ 1, kuyruk sonsuza büyür', 'Unstable: ρ ≥ 1, queue grows without bound')]]);
   };
   slider(ctl, 'l', T('Gelen müşteri (kişi/saat)', 'Arrivals (per hour)'), 2, 30, 1, lam, null, v => { lam = v; rd(); });
   slider(ctl, 'm', T('Kasa hızı (kişi/saat/kasa)', 'Service rate (per hour per till)'), 1, 8, .5, mu, null, v => { mu = v; rd(); });
   slider(ctl, 'c', T('Kasa sayısı', 'Number of tills'), 1, 12, 1, cs, null, v => { cs = v; rd(); });
-  host.insertAdjacentHTML('beforeend', `<p class="hint">${T('Çok kasalı tek kuyruk (M/M/c). Histogram: 400 benzetim gününde (sistem önce 16 saat ısındıktan sonraki 8 saatte) günlük ortalama bekleme; kırmızı çizgi: kapalı formülün uzun dönem ortalaması. Kullanım %100’e yaklaştıkça bekleme patlar: son birkaç yüzde puan en pahalıdır. Gelen ve hizmet hızları üstel dağılımlı varsayılır.', 'One queue feeding several tills (M/M/c). Histogram: daily mean wait over 400 simulated days (measured in the 8 hours after a 16-hour warm-up); red line: the long-run mean from the closed formula. As utilisation approaches 100% waiting explodes: the last few percentage points are the expensive ones. Arrivals and service times are assumed exponential.')}</p>`);
+  host.insertAdjacentHTML('beforeend', `<p class="hint">${T('Çok kasalı tek kuyruk (M/M/c). Histogram: 400 benzetim gününde (sistem önce 16 saat ısındıktan sonraki 8 saatte) günlük ortalama bekleme (en sağdaki sütun daha uzun bekleme günlerini de içerir); kırmızı çizgi: kapalı formülün uzun dönem ortalaması. Kullanım %100’e yaklaştıkça bekleme patlar: son birkaç yüzde puan en pahalıdır. Gelen ve hizmet hızları üstel dağılımlı varsayılır.', 'One queue feeding several tills (M/M/c). Histogram: daily mean wait over 400 simulated days (measured in the 8 hours after a 16-hour warm-up; the rightmost bar also holds longer-wait days); red line: the long-run mean from the closed formula. As utilisation approaches 100% waiting explodes: the last few percentage points are the expensive ones. Arrivals and service times are assumed exponential.')}</p>`);
   rd();
 }
 function demoMarkov(host) {
@@ -288,7 +288,7 @@ function demoKMeans(host) {
     g.clearRect(0, 0, c.W, c.H); pts.forEach((p, i) => { g.fillStyle = COL[asg[i] % 6]; g.globalAlpha = .75; g.beginPath(); g.arc(p[0], p[1], 5, 0, 7); g.fill(); }); g.globalAlpha = 1;
     cent.forEach((q, j) => { g.strokeStyle = '#000'; g.fillStyle = COL[j % 6]; g.lineWidth = 2; g.beginPath(); g.rect(q[0] - 8, q[1] - 8, 16, 16); g.fill(); g.stroke(); });
     show([['K', K], [T('Tur', 'Iteration'), iter], [T('SSE (kümeler içi kareler toplamı)', 'SSE (within-cluster sum of squares)'), sse(cent, asg).toFixed(0)]]);
-    g2.clearRect(0, 0, c2.W, c2.H); axes(g2, c2.W, c2.H, { l: 60, r: 20, t: 14, b: 36 }, T('Küme sayısı K', 'Number of clusters K'), 'SSE', 8, Math.max(...el_), 7, 3);
+    g2.clearRect(0, 0, c2.W, c2.H); axes(g2, c2.W, c2.H, { l: 60, r: 20, t: 14, b: 36 }, T('Küme sayısı K', 'Number of clusters K'), 'SSE', 8, Math.max(...el_), 7, 3, 1);
     g2.strokeStyle = '#1f3864'; g2.lineWidth = 2; g2.beginPath(); el_.forEach((v, i) => { const x = 60 + i / 7 * (c2.W - 80), y = 164 - v / Math.max(...el_) * 150; i ? g2.lineTo(x, y) : g2.moveTo(x, y); }); g2.stroke(); el_.forEach((v, i) => { const x = 60 + i / 7 * (c2.W - 80), y = 164 - v / Math.max(...el_) * 150; g2.fillStyle = i + 1 === K ? '#c0392b' : '#1f3864'; g2.beginPath(); g2.arc(x, y, i + 1 === K ? 6 : 4, 0, 7); g2.fill(); });
   };
   slider(ctl, 'K', T('Küme sayısı K', 'Clusters K'), 1, 8, 1, K, null, v => { K = v; init(); });
