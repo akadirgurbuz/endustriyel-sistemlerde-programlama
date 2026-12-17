@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Statik siteyi uretir: python3 build.py  ->  tr/ ve en/ klasorleri."""
+"""Statik siteyi uretir: python3 build.py  ->  tr/ ve en/ klasorleri (site ana sayfasi + her ders icin tr/<ders>/, en/<ders>/)."""
 import os, shutil, html
 from urllib.parse import urlparse
 
@@ -8,18 +8,18 @@ AUTHOR = "Abdulkadir Gürbüz"
 GH = os.environ.get("ESP_GH_REPO", "akadirgurbuz/endustriyel-sistemlerde-programlama").strip()        # kullanici/depo-adi (Colab ve geri bildirim baglantilari icin)
 SITE_URL = os.environ.get("ESP_SITE_URL", "https://akadirgurbuz.github.io/endustriyel-sistemlerde-programlama/").strip()  # yayin adresi (atif metni ve 404 sayfasi icin)
 BASE = urlparse(SITE_URL).path if SITE_URL else "./"
-SITE = {"tr": "Endüstriyel Sistemlerde Programlama", "en": "Programming for Industrial Systems"}
+SITE = {"tr": "Açık Ders Materyalleri", "en": "Open Course Materials"}   # site adi; dersler asagida COURSES listesindedir
 
 UI = {
  "tr": dict(home="Ana sayfa", topics="Konular", map="Yöntem haritası", about="Hakkında", lang_name="English", lang_code="en",
-   tagline="Açık ders materyali", dl="Defteri indir (.ipynb)", dl_note="Python (Jupyter/Colab) defteri; Colab’a yükleyerek çalıştırabilirsiniz.",
+   field="Endüstri mühendisliği", courses="Dersler", go="Derse git", browse="Derslere göz at", n_topics="{n} konu", n_demos="{n} etkileşimli deney", n_nb="{n} Python defteri", dl="Defteri indir (.ipynb)", dl_note="Python (Jupyter/Colab) defteri; Colab’a yükleyerek çalıştırabilirsiniz.",
    steps="Adım adım yaklaşım", take="Akılda kalsın", gl="Mini sözlük", refs="Kaynaklar", demo="Kendiniz deneyin", prev="Önceki", next="Sonraki", week="Hafta",
    footer1="Bolu Abant İzzet Baysal Üniversitesi, Mühendislik Fakültesi, Endüstri Mühendisliği Bölümü",
    footer2="Bu sayfalardaki içerik eğitim amaçlıdır; kaynak göstererek kullanabilirsiniz (<a href=\"https://creativecommons.org/licenses/by-nc-sa/4.0/deed.tr\" target=\"_blank\" rel=\"noopener\">CC BY-NC-SA 4.0</a>).",
    start="Konulara başla", maphead="Hangi problemde hangi yöntem?", maplead="Bir problemle karşılaşınca ilk soru “elimde ne var, ne istiyorum?” sorusudur. Aşağıdaki harita, dönem boyunca işlenen yöntemleri bu soruya göre dizer.",
    lang_switch="Bu sayfanın İngilizcesi", colab="Colab’da aç"),
  "en": dict(home="Home", topics="Topics", map="Method map", about="About", lang_name="Türkçe", lang_code="tr",
-   tagline="Open course material", dl="Download notebook (.ipynb)", dl_note="Python (Jupyter/Colab) notebook; upload it to Colab to run it. Comments inside the notebook are in Turkish.",
+   field="Industrial engineering", courses="Courses", go="Go to the course", browse="Browse the courses", n_topics="{n} topics", n_demos="{n} interactive experiments", n_nb="{n} Python notebooks", dl="Download notebook (.ipynb)", dl_note="Python (Jupyter/Colab) notebook; upload it to Colab to run it. Comments inside the notebook are in Turkish.",
    steps="Step by step", take="Key takeaways", gl="Mini glossary", refs="References", demo="Try it yourself", prev="Previous", next="Next", week="Week",
    footer1="Bolu Abant İzzet Baysal University, Faculty of Engineering, Department of Industrial Engineering",
    footer2="The content is for educational use; you may reuse it with attribution (<a href=\"https://creativecommons.org/licenses/by-nc-sa/4.0/deed.en\" target=\"_blank\" rel=\"noopener\">CC BY-NC-SA 4.0</a>).",
@@ -198,20 +198,20 @@ TOPICS = [
 
 ABOUT = {
  "tr": dict(h1="Hakkında", body="""
-<p class="lead">Bu site, Bolu Abant İzzet Baysal Üniversitesi Endüstri Mühendisliği Bölümü’nde okutulan <b>Endüstriyel Sistemlerde Programlama</b> dersi için <b>Abdulkadir Gürbüz</b> tarafından hazırlanan açık ders materyalidir; herkesin serbestçe kullanabilmesi için yayımlanmıştır.</p>
+<p class="lead">Bu sitede, <b>Abdulkadir Gürbüz</b> tarafından Bolu Abant İzzet Baysal Üniversitesi Endüstri Mühendisliği Bölümü’ndeki dersler için hazırlanan açık ders materyalleri yer alır; herkesin serbestçe kullanabilmesi için yayımlanmıştır.</p>
 <h2>Amaç</h2><p>Mühendislik problemlerini tanımlamaktan sonucu yorumlamaya kadar bütün süreci, yöneylem araştırması ve veri biliminin temel yöntemleriyle ve Python ile uygulamalı olarak öğretmek.</p>
-<h2>Kapsam</h2><p>On iki konu: bilimsel proje süreci, doğrusal programlama, tahminleme, çizelgeleme, gezgin satıcı ve sezgiseller, Monte Carlo benzetimi, kuyruk teorisi ve Markov zincirleri, sistem dinamiği, ajan tabanlı modelleme, K-en yakın komşu, Naïve Bayes ve K-Means kümeleme. Her konuda kısa anlatım, adım adım yaklaşım, tarayıcıda çalışan etkileşimli bir deney, mini sözlük, kaynaklar ve indirilebilir bir Python defteri vardır.</p>
+<h2>Dersler</h2>{courses}
 <h2>Yaklaşım</h2><ul><li><b>Önce elle, sonra kodla:</b> her yöntem küçük bir örnekte elle çözülür, sonra kodla yinelenir.</li><li><b>Neden çalıştığını görmek:</b> yöntemler “Python hesaplıyor” denmeden, adım adım ve görsel olarak açıklanır.</li><li><b>Doğrulama:</b> sonuçlar ikinci bir yolla sınanır (kaba kuvvet denemesi, formül ile benzetimin karşılaştırılması, ayrı test seti).</li><li><b>Varsayımlar açık:</b> her modelin gizli varsayımları yazılır.</li></ul>
 <h2>Notlar</h2><ul><li>Demolarda kullanılan veriler eğitim amaçlı <b>yapay</b> verilerdir; gerçek bir kurumun verisi değildir.</li><li>Kaynakça, her konudaki iddiayı doğrudan destekleyen hakemli makale ve ders kitaplarıyla sınırlı tutulmuştur.</li><li>İçerik <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.tr" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a> koşullarıyla kaynak gösterilerek kullanılabilir.</li></ul>
-<h2>Nasıl atıf yapılır?</h2><p>Gürbüz, A. (2026). <i>Endüstriyel Sistemlerde Programlama: açık ders materyali.</i> Bolu Abant İzzet Baysal Üniversitesi, Endüstri Mühendisliği Bölümü.{url}</p>
+<h2>Nasıl atıf yapılır?</h2><p>Kullandığınız dersin adı ve sayfa adresiyle birlikte atıf yapın:</p>{cites}
 {issues}"""),
  "en": dict(h1="About", body="""
-<p class="lead">This site is the open course material for <b>Programming for Industrial Systems</b>, taught in the Department of Industrial Engineering at Bolu Abant İzzet Baysal University. It was prepared by <b>Abdulkadir Gürbüz</b> for that course and published for anyone to use freely.</p>
+<p class="lead">This site holds the open course materials prepared by <b>Abdulkadir Gürbüz</b> for courses in the Department of Industrial Engineering at Bolu Abant İzzet Baysal University, published for anyone to use freely.</p>
 <h2>Aim</h2><p>To teach, hands-on, the whole path from defining an engineering problem to interpreting the result, using core methods of operations research and data science with Python.</p>
-<h2>Scope</h2><p>Twelve topics: the scientific project process, linear programming, forecasting, scheduling, the travelling salesman problem and heuristics, Monte Carlo simulation, queueing theory and Markov chains, system dynamics, agent-based modelling, K-nearest neighbours, Naïve Bayes and K-Means clustering. Every topic has a short explanation, a step-by-step approach, an interactive experiment running in the browser, a mini glossary, references and a downloadable Python notebook.</p>
+<h2>Courses</h2>{courses}
 <h2>Approach</h2><ul><li><b>By hand first, then in code:</b> each method is solved by hand on a small example and then repeated in code.</li><li><b>See why it works:</b> methods are explained step by step and visually, never as “Python computes it”.</li><li><b>Verification:</b> results are checked a second way (brute-force trial, comparing formula with simulation, a separate test set).</li><li><b>Assumptions in the open:</b> the hidden assumptions of each model are written down.</li></ul>
 <h2>Notes</h2><ul><li>The data used in the demos are <b>synthetic</b> and educational; they are not the data of any real organisation.</li><li>References are limited to peer-reviewed papers and textbooks that directly support the claim made in each topic.</li><li>The content may be reused under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.en" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a> with attribution.</li></ul>
-<h2>How to cite</h2><p>Gürbüz, A. (2026). <i>Programming for Industrial Systems: open course material.</i> Bolu Abant İzzet Baysal University, Department of Industrial Engineering.{url}</p>
+<h2>How to cite</h2><p>Please cite the course you used, with its page address:</p>{cites}
 {issues}"""),
 }
 
@@ -235,79 +235,149 @@ MAP = {
 
 HOME = {
  "tr": dict(h1="Endüstriyel Sistemlerde Programlama", p1="Problemi tanımlamaktan sonucu yorumlamaya, mühendislik problemlerini Python ve basit modellerle çözmeyi adım adım öğrenin.",
-   p2="Doğrusal programlamadan ajan tabanlı modellemeye, kuyruk teorisinden K-Means’e kadar on iki konu; her birinde tarayıcıda çalışan etkileşimli bir deney ve indirilebilir Python defteri.",
+   p2="Doğrusal programlamadan ajan tabanlı modellemeye, kuyruk teorisinden K-Means’e kadar on iki konu; çoğunda tarayıcıda çalışan etkileşimli bir deney ve indirilebilir Python defteri.",
    who="Kimler için?", whop="Endüstri mühendisliği, işletme ve ilgili bölümlerin öğrencileri ve yöneylem araştırması ile veri biliminin temel yöntemlerini uygulamalı öğrenmek isteyen herkes için hazırlanmıştır. Ön koşul, temel olasılık ve Python bilgisidir; her konu küçük bir örnekle başlar."),
  "en": dict(h1="Programming for Industrial Systems", p1="Learn, step by step, to solve engineering problems with Python and simple models, from defining the problem to interpreting the result.",
-   p2="Twelve topics from linear programming to agent-based modelling, from queueing theory to K-Means; each with an interactive experiment that runs in your browser and a downloadable Python notebook.",
+   p2="Twelve topics from linear programming to agent-based modelling, from queueing theory to K-Means; most with an interactive experiment that runs in your browser and a downloadable Python notebook.",
    who="Who is it for?", whop="It is written for students of industrial engineering, business and related fields, and for anyone who wants to learn the core methods of operations research and data science hands-on. The prerequisites are basic probability and Python; each topic starts from a small example.")}
 
 def esc(s): return html.escape(s, quote=False)
+def attr(s): return html.escape(s, quote=True)
+SITE_ROOT = (SITE_URL.rstrip("/") + "/") if SITE_URL else ""
 
-def head(lang, title, depth, desc):
+# ---------------- dersler ----------------
+# Her ders: slug (adres klasoru: tr/<slug>/ ve en/<slug>/), topics, map (yontem haritasi), home (ders sayfasi metni; h1 = ders adi),
+# scope (Hakkinda sayfasindaki kapsam metni), legacy (eski adreslerden yonlendirme sayfasi uret). Yeni ders eklemek icin README'ye bakin.
+COURSES = [
+ dict(slug="esp", topics=TOPICS, map=MAP, home=HOME, legacy=True,
+  scope={"tr": "On iki konu: bilimsel proje süreci, doğrusal programlama, tahminleme, çizelgeleme, gezgin satıcı ve sezgiseller, Monte Carlo benzetimi, kuyruk teorisi ve Markov zincirleri, sistem dinamiği, ajan tabanlı modelleme, K-en yakın komşu, Naïve Bayes ve K-Means kümeleme. Her konuda kısa anlatım, adım adım yaklaşım, mini sözlük ve kaynaklar vardır; ilk konu dışındaki on bir konuda ayrıca tarayıcıda çalışan etkileşimli bir deney ve indirilebilir bir Python defteri bulunur.",
+         "en": "Twelve topics: the scientific project process, linear programming, forecasting, scheduling, the travelling salesman problem and heuristics, Monte Carlo simulation, queueing theory and Markov chains, system dynamics, agent-based modelling, K-nearest neighbours, Naïve Bayes and K-Means clustering. Every topic has a short explanation, a step-by-step approach, a mini glossary and references; the eleven topics after the first also have an interactive experiment that runs in the browser and a downloadable Python notebook."}),
+]
+
+SITEHOME = {
+ "tr": dict(h1="Açık Ders Materyalleri",
+   p1="Endüstri mühendisliği derslerine yönelik, herkesin serbestçe kullanabileceği materyaller: konu anlatımları, tarayıcıda çalışan etkileşimli deneyler ve indirilebilir Python defterleri.",
+   p2="Her ders kendi sayfasında konu konu ilerler; yöntemler önce küçük bir örnekle, adım adım ve görsel olarak anlatılır."),
+ "en": dict(h1="Open Course Materials",
+   p1="Freely usable materials for industrial engineering courses: topic explanations, interactive experiments that run in the browser and downloadable Python notebooks.",
+   p2="Each course has its own page and moves topic by topic; methods are explained on a small example first, step by step and visually."),
+}
+MOVED = {"tr": "Bu sayfa taşındı, yeni adresine gidin", "en": "This page has moved, go to its new address"}
+
+def ctitle(c, lang): return c["home"][lang]["h1"]
+
+def write(path, text):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    open(path, "w", encoding="utf-8").write(text)
+
+def head(lang, title, depth, desc, suffix):
     other = UI[lang]["lang_code"]
+    t = esc(title) if title == suffix else esc(title) + " | " + esc(suffix)
     return f"""<!doctype html><html lang="{lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{esc(title) if title == SITE[lang] else esc(title) + ' | ' + SITE[lang]}</title><meta name="description" content="{esc(desc)}">
+<title>{t}</title><meta name="description" content="{attr(desc)}">
 <link rel="alternate" hreflang="{other}" href="{{ALT}}"><link rel="stylesheet" href="{depth}assets/style.css"></head><body>"""
 
-def header(lang, depth, active, alt):
+def header(lang, depth, active, alt, course=None):
     u = UI[lang]
-    return f"""<header class="top"><div class="in"><a class="brand" href="index.html">{SITE[lang]}<small>{u['tagline']}</small></a>
-<nav class="main"><a href="index.html" class="{'active' if active=='home' else ''}">{u['home']}</a><a href="index.html#konular">{u['topics']}</a><a href="map.html" class="{'active' if active=='map' else ''}">{u['map']}</a><a href="about.html" class="{'active' if active=='about' else ''}">{u['about']}</a><a class="lang" href="{alt}">{u['lang_name']}</a></nav></div></header><main>"""
+    up = "" if course is None else "../"          # site duzeyindeki sayfalara goreli yol
+    cls = lambda k: ' class="active"' if active == k else ""
+    nav = f'<a href="{up}index.html"{cls("courses")}>{u["courses"]}</a><a href="{up}about.html"{cls("about")}>{u["about"]}</a><a class="lang" href="{alt}">{u["lang_name"]}</a>'
+    bar = ""
+    if course is not None:                          # ders cubugu: ders adi + dersin kendi gezinmesi
+        bar = (f'<div class="coursebar"><div class="in"><a class="ctitle" href="index.html">{esc(ctitle(course, lang))}</a>'
+               f'<nav><a href="index.html#konular">{u["topics"]}</a><a href="map.html"{cls("map")}>{u["map"]}</a></nav></div></div>')
+    return f'<header class="top"><div class="in"><a class="brand" href="{up}index.html">{SITE[lang]}<small>{u["field"]}</small></a><nav class="main">{nav}</nav></div></header>{bar}<main>'
 
 def footer(lang, depth):
     u = UI[lang]
     return f"""</main><footer><div class="in"><div><b>{AUTHOR}</b><br>{u['footer1']}</div><div>{u['footer2']}</div></div></footer><script src="{depth}assets/app.js"></script></body></html>"""
 
-def page(lang, fname, title, desc, active, body, alt_name):
-    depth = "../"
-    alt = f"../{UI[lang]['lang_code']}/{alt_name}"
-    h = head(lang, title, depth, desc).replace("{ALT}", alt)
-    return h + header(lang, depth, active, alt) + body + footer(lang, depth)
+def page(lang, title, desc, active, body, alt_name, course=None):
+    depth = "../" if course is None else "../../"
+    alt = f"{depth}{UI[lang]['lang_code']}/" + (f"{course['slug']}/" if course is not None else "") + alt_name
+    suffix = ctitle(course, lang) if course is not None else SITE[lang]
+    h = head(lang, title, depth, desc, suffix).replace("{ALT}", alt)
+    return h + header(lang, depth, active, alt, course) + body + footer(lang, depth)
 
-def build():
-    for lang in ("tr", "en"):
-        out = os.path.join(ROOT, lang); shutil.rmtree(out, ignore_errors=True); os.makedirs(out)
-        u = UI[lang]; H = HOME[lang]
-        # ana sayfa
-        cards = "".join(f'<a class="card" href="{t["slug"]}.html"><span class="num">{u["week"]} {t["week"]}</span><h3>{esc(t[lang]["title"])}</h3><p>{esc(t[lang]["sub"])}</p>' + ('<span class="tag">' + ("Etkileşimli" if lang == "tr" else "Interactive") + '</span>' if t["demos"] else '') + '</a>' for t in TOPICS)
-        body = f'''<section class="hero"><h1>{H['h1']}</h1><p>{H['p1']}</p><p>{H['p2']}</p><div class="cta"><a class="btn" href="#konular">{u['start']}</a><a class="btn sec" href="map.html">{u['map']}</a></div></section>
+def stub(lang, target):
+    """Eski adresten yeni adrese yonlendirme sayfasi (paylasilmis baglantilar kirilmasin)."""
+    canon = f'<link rel="canonical" href="{SITE_ROOT}{lang}/{target}">' if SITE_ROOT else ""
+    msg = MOVED[lang]
+    return (f'<!doctype html><html lang="{lang}"><head><meta charset="utf-8"><title>{esc(msg)}</title><meta name="robots" content="noindex">{canon}'
+            f'<meta http-equiv="refresh" content="0; url={target}"></head><body><p><a href="{target}">{esc(msg)}</a></p>'
+            f'<script>location.replace("{target}"+location.hash)</script></body></html>')
+
+def site_pages(lang, out):
+    u = UI[lang]; S = SITEHOME[lang]
+    # site ana sayfasi: ders listesi
+    items = ""
+    for c in COURSES:
+        H = c["home"][lang]; T = c["topics"]
+        counts = (("n_topics", len(T)), ("n_demos", sum(len(t["demos"]) for t in T)), ("n_nb", len({t["nb"] for t in T if t["nb"]})))
+        chips = "".join('<span class="chip">' + u[k].format(n=n) + "</span>" for k, n in counts)
+        items += (f'<a class="course" href="{c["slug"]}/index.html"><div><h3>{esc(H["h1"])}</h3><p>{esc(H["p1"])}</p>'
+                  f'<div class="chips">{chips}</div></div><span class="go">{u["go"]} →</span></a>')
+    body = (f'<section class="hero"><h1>{S["h1"]}</h1><p>{S["p1"]}</p><p>{S["p2"]}</p>'
+            f'<div class="cta"><a class="btn" href="#dersler">{u["browse"]}</a><a class="btn sec" href="about.html">{u["about"]}</a></div></section>\n'
+            f'<h2 id="dersler">{u["courses"]}</h2><div class="courses">{items}</div>')
+    write(f"{out}/index.html", page(lang, S["h1"], S["p1"], "courses", body, "index.html"))
+    # hakkinda (site duzeyi)
+    A = ABOUT[lang]
+    kind = "açık ders materyali" if lang == "tr" else "open course material"
+    inst = "Bolu Abant İzzet Baysal Üniversitesi, Endüstri Mühendisliği Bölümü" if lang == "tr" else "Bolu Abant İzzet Baysal University, Department of Industrial Engineering"
+    courses = "".join(f'<p><a href="{c["slug"]}/index.html"><b>{esc(ctitle(c, lang))}</b></a>. {c["scope"][lang]}</p>' for c in COURSES)
+    cites = '<ul class="refs">' + "".join(f'<li>Gürbüz, A. (2026). <i>{esc(ctitle(c, lang))}: {kind}.</i> {inst}.' + (f' {SITE_ROOT}{lang}/{c["slug"]}/' if SITE_ROOT else "") + "</li>" for c in COURSES) + "</ul>"
+    issues = (f'<h2>{"Geri bildirim" if lang=="tr" else "Feedback"}</h2><p>' + (f'Bir hata görürseniz ya da öneriniz varsa <a href="https://github.com/{GH}/issues" target="_blank" rel="noopener">GitHub sayfasından</a> bildirebilirsiniz.' if lang == "tr" else f'If you spot an error or have a suggestion, please report it on the <a href="https://github.com/{GH}/issues" target="_blank" rel="noopener">GitHub page</a>.') + '</p>') if GH else ""
+    body = f'<div class="crumbs"><a href="index.html">{u["home"]}</a></div><h1 style="color:var(--navy)">{A["h1"]}</h1>' + A["body"].replace("{courses}", courses).replace("{cites}", cites).replace("{issues}", issues)
+    write(f"{out}/about.html", page(lang, A["h1"], A["h1"], "about", body, "about.html"))
+
+def course_pages(lang, c, out):
+    u = UI[lang]; H = c["home"][lang]; T = c["topics"]; cdir = f"{out}/{c['slug']}"; ct = H["h1"]
+    # ders sayfasi (konu listesi)
+    cards = "".join(f'<a class="card" href="{t["slug"]}.html"><span class="num">{u["week"]} {t["week"]}</span><h3>{esc(t[lang]["title"])}</h3><p>{esc(t[lang]["sub"])}</p>' + ('<span class="tag">' + ("Etkileşimli" if lang == "tr" else "Interactive") + '</span>' if t["demos"] else '') + '</a>' for t in T)
+    body = f'''<section class="hero"><h1>{H['h1']}</h1><p>{H['p1']}</p><p>{H['p2']}</p><div class="cta"><a class="btn" href="#konular">{u['start']}</a><a class="btn sec" href="map.html">{u['map']}</a></div></section>
 <h2>{H['who']}</h2><p class="lead">{H['whop']}</p><h2 id="konular">{u['topics']}</h2><div class="grid">{cards}</div>'''
-        open(f"{out}/index.html", "w", encoding="utf-8").write(page(lang, "index", H['h1'], H['p1'], "home", body, "index.html"))
-        # harita
-        items = "".join(f'<div class="q"><b>{esc(q)}</b><a href="{s}.html">→ {esc(m)}</a></div>' for q, m, s in MAP[lang])
-        body = f'<div class="crumbs"><a href="index.html">{u["home"]}</a></div><h1 style="color:var(--navy)">{u["maphead"]}</h1><p class="lead">{u["maplead"]}</p><div class="map">{items}</div>'
-        open(f"{out}/map.html", "w", encoding="utf-8").write(page(lang, "map", u["maphead"], u["maplead"], "map", body, "map.html"))
-        # hakkinda
-        url = f" {SITE_URL}" if SITE_URL else ""
-        issues = (f'<h2>{"Geri bildirim" if lang=="tr" else "Feedback"}</h2><p>' + (f'Bir hata görürseniz ya da öneriniz varsa <a href="https://github.com/{GH}/issues" target="_blank" rel="noopener">GitHub sayfasından</a> bildirebilirsiniz.' if lang == "tr" else f'If you spot an error or have a suggestion, please report it on the <a href="https://github.com/{GH}/issues" target="_blank" rel="noopener">GitHub page</a>.') + '</p>') if GH else ""
-        A = ABOUT[lang]
-        body = f'<div class="crumbs"><a href="index.html">{u["home"]}</a></div><h1 style="color:var(--navy)">{A["h1"]}</h1>' + A["body"].replace("{url}", url).replace("{issues}", issues)
-        open(f"{out}/about.html", "w", encoding="utf-8").write(page(lang, "about", A["h1"], A["h1"], "about", body, "about.html"))
-        # konular
-        for i, t in enumerate(TOPICS):
-            c = t[lang]
-            steps = "".join(f"<li><b>{esc(a)}.</b> {esc(b)}</li>" for a, b in c["steps"])
-            take = "".join(f"<li>{esc(x)}</li>" for x in c["take"])
-            gl = "".join(f"<dt>{esc(a)}</dt><dd>{esc(b)}</dd>" for a, b in c["gl"])
-            refs = "".join(f"<li>{esc(r)}</li>" for r in c["refs"])
-            demos = "".join(f'<div class="demo"><h3>{DEMO_TITLES[d][0 if lang=="tr" else 1]}</h3><div data-demo="{d}"></div></div>' for d in t["demos"])
-            colab = (f' <a class="btn ghost" target="_blank" rel="noopener" href="https://colab.research.google.com/github/{GH}/blob/main/assets/notebooks/{t["nb"]}">{u["colab"]}</a>' if (GH and t["nb"]) else "")
-            nbl = f'<p><a class="btn dark" href="../assets/notebooks/{t["nb"]}" download>{u["dl"]}</a>{colab}<br><span class="hint">{u["dl_note"]}</span></p>' if t["nb"] else ""
-            prev = TOPICS[i-1] if i else None; nxt = TOPICS[i+1] if i < len(TOPICS)-1 else None
-            pn = '<div class="pn">' + (f'<a href="{prev["slug"]}.html">← {u["prev"]}: {esc(prev[lang]["title"])}</a>' if prev else '<span></span>') + (f'<a href="{nxt["slug"]}.html">{u["next"]}: {esc(nxt[lang]["title"])} →</a>' if nxt else '') + '</div>'
-            body = f'''<div class="crumbs"><a href="index.html">{u['home']}</a> / {u['week']} {t['week']}</div>
-<h1 style="color:var(--navy);margin:4px 0">{esc(c['title'])}</h1><p class="hint" style="margin-top:0">{esc(c['sub'])}</p><p class="lead">{esc(c['lead'])}</p>
+    write(f"{cdir}/index.html", page(lang, ct, H['p1'], "course", body, "index.html", c))
+    # yontem haritasi
+    items = "".join(f'<div class="q"><b>{esc(q)}</b><a href="{s}.html">→ {esc(m)}</a></div>' for q, m, s in c["map"][lang])
+    body = f'<div class="crumbs"><a href="index.html">{esc(ct)}</a></div><h1 style="color:var(--navy)">{u["maphead"]}</h1><p class="lead">{u["maplead"]}</p><div class="map">{items}</div>'
+    write(f"{cdir}/map.html", page(lang, u["maphead"], u["maplead"], "map", body, "map.html", c))
+    # konu sayfalari
+    for i, t in enumerate(T):
+        tc = t[lang]
+        steps = "".join(f"<li><b>{esc(a)}.</b> {esc(b)}</li>" for a, b in tc["steps"])
+        take = "".join(f"<li>{esc(x)}</li>" for x in tc["take"])
+        gl = "".join(f"<dt>{esc(a)}</dt><dd>{esc(b)}</dd>" for a, b in tc["gl"])
+        refs = "".join(f"<li>{esc(r)}</li>" for r in tc["refs"])
+        demos = "".join(f'<div class="demo"><h3>{DEMO_TITLES[d][0 if lang=="tr" else 1]}</h3><div data-demo="{d}"></div></div>' for d in t["demos"])
+        colab = (f' <a class="btn ghost" target="_blank" rel="noopener" href="https://colab.research.google.com/github/{GH}/blob/main/assets/notebooks/{t["nb"]}">{u["colab"]}</a>' if (GH and t["nb"]) else "")
+        nbl = f'<p><a class="btn dark" href="../../assets/notebooks/{t["nb"]}" download>{u["dl"]}</a>{colab}<br><span class="hint">{u["dl_note"]}</span></p>' if t["nb"] else ""
+        prev = T[i-1] if i else None; nxt = T[i+1] if i < len(T)-1 else None
+        pn = '<div class="pn">' + (f'<a href="{prev["slug"]}.html">← {u["prev"]}: {esc(prev[lang]["title"])}</a>' if prev else '<span></span>') + (f'<a href="{nxt["slug"]}.html">{u["next"]}: {esc(nxt[lang]["title"])} →</a>' if nxt else '') + '</div>'
+        body = f'''<div class="crumbs"><a href="index.html">{esc(ct)}</a> / {u['week']} {t['week']}</div>
+<h1 style="color:var(--navy);margin:4px 0">{esc(tc['title'])}</h1><p class="hint" style="margin-top:0">{esc(tc['sub'])}</p><p class="lead">{esc(tc['lead'])}</p>
 {('<h2>' + u['demo'] + '</h2>' + demos) if demos else ''}
 <h2>{u['steps']}</h2><ol class="steps">{steps}</ol>
 <div class="take"><b>{u['take']}</b><ul>{take}</ul></div>
 <h2>{u['gl']}</h2><dl class="gl">{gl}</dl>{nbl}
 <h2>{u['refs']}</h2><ul class="refs">{refs}</ul>{pn}'''
-            open(f"{out}/{t['slug']}.html", "w", encoding="utf-8").write(page(lang, t["slug"], c["title"], c["lead"][:150], "", body, f"{t['slug']}.html"))
+        write(f"{cdir}/{t['slug']}.html", page(lang, tc["title"], tc["lead"][:150], "", body, f"{t['slug']}.html", c))
+    # eski adresler (ders klasorune tasinmadan once yayimlanmisti): yonlendirme sayfalari
+    if c.get("legacy"):
+        for name in [t["slug"] + ".html" for t in T] + ["map.html"]:
+            write(f"{out}/{name}", stub(lang, f"{c['slug']}/{name}"))
+
+def build():
+    for lang in ("tr", "en"):
+        out = os.path.join(ROOT, lang); shutil.rmtree(out, ignore_errors=True); os.makedirs(out)
+        site_pages(lang, out)
+        for c in COURSES:
+            course_pages(lang, c, out)
     # kok yonlendirme
-    open(os.path.join(ROOT, "index.html"), "w", encoding="utf-8").write('''<!doctype html><meta charset="utf-8"><title>Endüstriyel Sistemlerde Programlama | Programming for Industrial Systems</title>
+    write(os.path.join(ROOT, "index.html"), '''<!doctype html><meta charset="utf-8"><title>Açık Ders Materyalleri | Open Course Materials</title>
 <script>var l=(navigator.language||"tr").toLowerCase().indexOf("tr")===0?"tr":"en";location.replace(l+"/index.html");</script>
 <p><a href="tr/index.html">Türkçe</a> | <a href="en/index.html">English</a></p>''')
     open(os.path.join(ROOT, ".nojekyll"), "w").close()
-    open(os.path.join(ROOT, "404.html"), "w", encoding="utf-8").write('<!doctype html><meta charset="utf-8"><title>404</title><style>body{font-family:sans-serif;max-width:560px;margin:80px auto;padding:0 20px;color:#1c2433}</style><h1>404</h1><p>Sayfa bulunamadı / Page not found.</p><p><a href="' + BASE + 'tr/index.html">Türkçe</a> | <a href="' + BASE + 'en/index.html">English</a></p>')
-    print("ok:", len(TOPICS), "konu x 2 dil")
+    write(os.path.join(ROOT, "404.html"), '<!doctype html><meta charset="utf-8"><title>404</title><style>body{font-family:sans-serif;max-width:560px;margin:80px auto;padding:0 20px;color:#1c2433}</style><h1>404</h1><p>Sayfa bulunamadı / Page not found.</p><p><a href="' + BASE + 'tr/index.html">Türkçe</a> | <a href="' + BASE + 'en/index.html">English</a></p>')
+    print("ok:", len(COURSES), "ders,", sum(len(c["topics"]) for c in COURSES), "konu x 2 dil")
 build()

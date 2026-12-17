@@ -78,3 +78,21 @@ footer .in{max-width:1100px;margin:0 auto;display:flex;gap:30px;flex-wrap:wrap;j
   .demo canvas{width:auto;max-width:100%;max-height:270px}
   footer{margin-top:20px}
 }
+
+/* Site ana sayfasi (ders listesi) ve ders cubugu */
+.courses{display:grid;gap:16px}
+a.course{display:flex;gap:22px;align-items:center;justify-content:space-between;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:22px 26px;box-shadow:var(--shadow);color:inherit;transition:transform .15s,box-shadow .15s}
+a.course:hover{transform:translateY(-3px);text-decoration:none;box-shadow:0 8px 24px rgba(31,56,100,.14)}
+.course h3{margin:0 0 6px;font-size:1.25rem} .course p{margin:0 0 12px;color:var(--muted);max-width:720px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{background:#eef2fa;color:var(--navy);border-radius:20px;padding:2px 12px;font-size:.8rem;font-weight:600}
+.course .go{font-weight:700;color:var(--navy2);white-space:nowrap}
+.coursebar{background:#e9eef8;border-bottom:1px solid var(--line)}
+.coursebar .in{max-width:1100px;margin:0 auto;padding:7px 20px;display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.coursebar .ctitle{font-weight:700;color:var(--navy)}
+.coursebar nav{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+.coursebar nav a{padding:4px 12px;border-radius:8px;font-size:.9rem;color:var(--navy2)}
+.coursebar nav a:hover{background:rgba(31,56,100,.08);text-decoration:none}
+.coursebar nav a.active{background:rgba(31,56,100,.14);font-weight:600}
+@media(max-width:640px){a.course{flex-direction:column;align-items:flex-start;padding:18px 20px}.coursebar nav{margin-left:0}}
+@media print{.coursebar nav{display:none}.coursebar .in{padding:4px 0}a.course{break-inside:avoid;box-shadow:none}}
