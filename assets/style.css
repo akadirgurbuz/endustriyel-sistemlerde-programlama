@@ -62,3 +62,19 @@ dl.gl{display:grid;grid-template-columns:max-content 1fr;gap:6px 18px} dl.gl dt{
 footer{background:#fff;border-top:1px solid var(--line);margin-top:30px;padding:24px 20px;font-size:.88rem;color:var(--muted)}
 footer .in{max-width:1100px;margin:0 auto;display:flex;gap:30px;flex-wrap:wrap;justify-content:space-between}
 @media(max-width:640px){.hero{padding:28px 20px}.hero h1{font-size:1.6rem} body{font-size:16px} nav.main{margin-left:0}}
+
+/* Yazdirma: A4, gezinme cubugu ve onceki/sonraki baglantilari gizli, kartlar sayfa ortasinda bolunmez */
+@media print{
+  @page{size:A4;margin:12mm 11mm}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  body{background:#fff;font-size:13px;line-height:1.5}
+  header.top{position:static;box-shadow:none}
+  header.top .in{padding:6px 0}
+  nav.main,.pn,.demo .ctl{display:none}
+  main{max-width:none;padding:10px 0 0}
+  .hero{padding:22px 24px;border-radius:12px;margin-bottom:16px}
+  .card,.steps li,.take,.demo,.kpi,.refs li,.hero{break-inside:avoid}
+  h2,h3{break-after:avoid}
+  .demo canvas{width:auto;max-width:100%;max-height:270px}
+  footer{margin-top:20px}
+}
