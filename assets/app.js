@@ -128,7 +128,7 @@ function demoMC(host) {
   let N = 2000, seed = 1;
   const rd = () => {
     const r = mulberry(seed), res = []; for (let i = 0; i < N; i++) { const a = tri(r, ...tasks.A), b = tri(r, ...tasks.B), cc = tri(r, ...tasks.C), d = tri(r, ...tasks.D); res.push(a + Math.max(b, cc) + d); }
-    res.sort((x, y) => x - y); const q = p => res[Math.min(N - 1, Math.floor(p * N))]; const plan = 3 + Math.max(8 - 0, 6) + 3; const mean = res.reduce((s, v) => s + v, 0) / N;
+    res.sort((x, y) => x - y); const q = p => res[Math.min(N - 1, Math.floor(p * N))]; const plan = tasks.A[1] + Math.max(tasks.B[1], tasks.C[1]) + tasks.D[1]; const mean = res.reduce((s, v) => s + v, 0) / N;
     const lo = 10, hi = 36, bins = 26, h = new Array(bins).fill(0); res.forEach(v => { const k = Math.min(bins - 1, Math.max(0, Math.floor((v - lo) / (hi - lo) * bins))); h[k]++; });
     g.clearRect(0, 0, c.W, c.H); const mx = Math.max(...h), bw = (c.W - 70) / bins; axes(g, c.W, c.H, { l: 50, r: 20, t: 20, b: 40 }, T('Proje süresi (gün)', 'Project duration (days)'), T('Sıklık', 'Count'), hi - lo + lo, mx, 6, 4);
     h.forEach((v, i) => { g.fillStyle = (lo + (i + .5) * (hi - lo) / bins) <= q(.8) ? '#0e8f8a' : '#c8d3e6'; g.fillRect(50 + i * bw, 260 - v / mx * 230, bw - 1, v / mx * 230); });

@@ -246,7 +246,7 @@ def esc(s): return html.escape(s, quote=False)
 def head(lang, title, depth, desc):
     other = UI[lang]["lang_code"]
     return f"""<!doctype html><html lang="{lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{esc(title)} | {SITE[lang]}</title><meta name="description" content="{esc(desc)}">
+<title>{esc(title) if title == SITE[lang] else esc(title) + ' | ' + SITE[lang]}</title><meta name="description" content="{esc(desc)}">
 <link rel="alternate" hreflang="{other}" href="{{ALT}}"><link rel="stylesheet" href="{depth}assets/style.css"></head><body>"""
 
 def header(lang, depth, active, alt):
