@@ -5,8 +5,8 @@ from urllib.parse import urlparse
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 AUTHOR = "Abdulkadir Gürbüz"
-GH = os.environ.get("ESP_GH_REPO", "akadirgurbuz/endustriyel-sistemlerde-programlama").strip()        # kullanici/depo-adi (Colab ve geri bildirim baglantilari icin)
-SITE_URL = os.environ.get("ESP_SITE_URL", "https://akadirgurbuz.github.io/endustriyel-sistemlerde-programlama/").strip()  # yayin adresi (atif metni ve 404 sayfasi icin)
+GH = os.environ.get("ESP_GH_REPO", "akadirgurbuz/open-course-materials").strip()        # kullanici/depo-adi (Colab ve geri bildirim baglantilari icin)
+SITE_URL = os.environ.get("ESP_SITE_URL", "https://akadirgurbuz.github.io/open-course-materials/").strip()  # yayin adresi (atif metni ve 404 sayfasi icin)
 BASE = urlparse(SITE_URL).path if SITE_URL else "./"
 SITE = {"tr": "Açık Ders Materyalleri", "en": "Open Course Materials"}   # site adi; dersler asagida COURSES listesindedir
 

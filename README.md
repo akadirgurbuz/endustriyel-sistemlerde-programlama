@@ -2,7 +2,7 @@
 
 Endüstri mühendisliği dersleri için açık ders materyalleri (Türkçe ve İngilizce). Open course materials for industrial engineering courses (Turkish and English).
 
-**Site / Website:** https://akadirgurbuz.github.io/endustriyel-sistemlerde-programlama/
+**Site / Website:** https://akadirgurbuz.github.io/open-course-materials/
 
 Bolu Abant İzzet Baysal Üniversitesi, Mühendislik Fakültesi, Endüstri Mühendisliği Bölümü.
 Hazırlayan / Author: Abdulkadir Gürbüz.
@@ -11,7 +11,7 @@ Hazırlayan / Author: Abdulkadir Gürbüz.
 
 ### Endüstriyel Sistemlerde Programlama / Programming for Industrial Systems
 
-[Türkçe](https://akadirgurbuz.github.io/endustriyel-sistemlerde-programlama/tr/esp/) · [English](https://akadirgurbuz.github.io/endustriyel-sistemlerde-programlama/en/esp/)
+[Türkçe](https://akadirgurbuz.github.io/open-course-materials/tr/esp/) · [English](https://akadirgurbuz.github.io/open-course-materials/en/esp/)
 
 On iki konu: bilimsel proje süreci, doğrusal programlama, tahminleme, çizelgeleme, gezgin satıcı ve sezgiseller, Monte Carlo benzetimi, kuyruk teorisi ve Markov zincirleri, sistem dinamiği, ajan tabanlı modelleme, K-en yakın komşu, Naïve Bayes ve K-Means. Her konuda kısa anlatım, adım adım yaklaşım, mini sözlük ve kaynaklar vardır; ilk konu dışındaki on bir konuda ayrıca tarayıcıda çalışan etkileşimli bir deney ve indirilebilir bir Python defteri (Colab'da açılabilir) bulunur.
 
